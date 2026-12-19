@@ -1,0 +1,16 @@
+FROM weblate/weblate@sha256:14d282a24ffd49cc312f199290d7efea815ce174debd4ac60c7cd0efc329d861 AS deps
+USER root
+ENV WEBLATE_DOCKER_GIT_REVISION=31a1663149fb9bfe6a8fcdcd186b5caf352c060a
+COPY requirements.txt /app/src/requirements.txt
+RUN grep -v '^https://' /app/src/requirements.txt > /tmp/pinned.txt && pip install --no-cache-dir --disable-pip-version-check --only-binary=:all: -r /tmp/pinned.txt
+FROM deps AS package
+COPY weblate-src/ /usr/src/weblate/
+RUN cd /usr/src/weblate && python setup.py bdist_wheel -d /wheels
+FROM deps
+COPY --from=package /wheels/ /tmp/wheels/
+RUN pip install --no-cache-dir --disable-pip-version-check --force-reinstall --no-deps /tmp/wheels/*.whl && pip check && python -c 'import weblate; import django; print(weblate.__file__,django.get_version())'
+COPY etc/ /etc/
+COPY start health_check /app/bin/
+RUN chmod 755 /app/bin/start /app/bin/health_check && chgrp -R 0 /etc/supervisor/conf.d && chmod -R 770 /etc/supervisor/conf.d
+USER 1000
+LABEL org.opencontainers.image.revision="31a1663149fb9bfe6a8fcdcd186b5caf352c060a"
