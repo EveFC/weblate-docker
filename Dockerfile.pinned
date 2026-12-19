@@ -1,16 +1,19 @@
-FROM weblate/weblate@sha256:14d282a24ffd49cc312f199290d7efea815ce174debd4ac60c7cd0efc329d861 AS deps
+# Generated from Dockerfile.pinned by build-pinned.sh.
+FROM weblate/weblate:@VERSION@.0@sha256:@DIGEST@
 USER root
-ENV WEBLATE_DOCKER_GIT_REVISION=31a1663149fb9bfe6a8fcdcd186b5caf352c060a
-COPY requirements.txt /app/src/requirements.txt
-RUN grep -v '^https://' /app/src/requirements.txt > /tmp/pinned.txt && pip install --no-cache-dir --disable-pip-version-check --only-binary=:all: -r /tmp/pinned.txt
-FROM deps AS package
-COPY weblate-src/ /usr/src/weblate/
-RUN cd /usr/src/weblate && python setup.py bdist_wheel -d /wheels
-FROM deps
-COPY --from=package /wheels/ /tmp/wheels/
-RUN pip install --no-cache-dir --disable-pip-version-check --force-reinstall --no-deps /tmp/wheels/*.whl && pip check && python -c 'import weblate; import django; print(weblate.__file__,django.get_version())'
-COPY etc/ /etc/
-COPY start health_check /app/bin/
-RUN chmod 755 /app/bin/start /app/bin/health_check && chgrp -R 0 /etc/supervisor/conf.d && chmod -R 770 /etc/supervisor/conf.d
+ENV WEBLATE_DOCKER_GIT_REVISION=@REVISION@
+LABEL org.opencontainers.image.revision="@REVISION@"
+LABEL org.opencontainers.image.source="https://github.com/TSKModding/weblate"
+
+# Keep the matching official virtualenv, static assets and migration entrypoint.
+# Refuse to overwrite any file that differs from the upstream release.
+COPY patches/upstream.sha256 patches/custom.diff /tmp/
+RUN set -eu; \
+    python=/app/venv/bin/python; \
+    test "$("$python" -c 'from importlib.metadata import version; print(version("Weblate"))')" = "@VERSION@"; \
+    cd "$("$python" -c 'import sysconfig; print(sysconfig.get_path("purelib"))')"; \
+    sha256sum -c /tmp/upstream.sha256; \
+    git apply --whitespace=error /tmp/custom.diff; \
+    "$python" -m compileall -q -f -j 1 weblate/trans/models/translation.py @ALERT@; \
+    rm /tmp/custom.diff /tmp/upstream.sha256
 USER 1000
-LABEL org.opencontainers.image.revision="31a1663149fb9bfe6a8fcdcd186b5caf352c060a"

@@ -1,0 +1,3 @@
+189257e13520b20173d1329ed8952b212e768359a4de4cd00b9ad90398e98c4a  weblate/templates/robots.txt
+7ab8a625be81f481d6c837a06cc95d2e9777b94345bbf098845a86576cf5a7f3  weblate/trans/models/translation.py
+1578feb998e3e84258fa483ecc275ac8891d1ba69887ab0ce46944ef31996d68  weblate/trans/alerts/files.py

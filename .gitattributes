@@ -1,0 +1,4 @@
+build-pinned.sh text eol=lf
+Dockerfile* text eol=lf
+patches/custom.diff text eol=lf
+patches/upstream.sha256 text eol=lf

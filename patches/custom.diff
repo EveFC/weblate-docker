@@ -1,0 +1,78 @@
+diff --git a/weblate/templates/robots.txt b/weblate/templates/robots.txt
+index 513337ddc9c19e27ba81b9491fc0e4e57daf3bb4..1f53798bb4fe33c86020be7f10c44f29486fd190 100644
+--- a/weblate/templates/robots.txt
++++ b/weblate/templates/robots.txt
+@@ -1,4 +1,2 @@
+ User-agent: *
+-{% for rule in crawl_rules %}Allow: {{ rule }}
+-{% endfor %}Disallow: /
+-Sitemap: {{ sitemap_url }}
++Disallow: /
+diff --git a/weblate/trans/alerts/files.py b/weblate/trans/alerts/files.py
+index 46070bc074ba7587968ed40d611d7e2178833767..046dde07c90e3b2a7a9cb244c572a2479a8a5631 100644
+--- a/weblate/trans/alerts/files.py
++++ b/weblate/trans/alerts/files.py
+@@ -174,12 +174,9 @@ class NoMaskMatches(BaseAlert):
+         }
+
+     @staticmethod
+-    def check_component(component: Component) -> bool | dict | None:
+-        return (
+-            not component.is_glossary
+-            and component.translation_set.count() <= 1
+-            and not component.intermediate
+-        )
++    def check_component(component: Component) -> bool:
++        # Source-only components are intentional in our translation projects.
++        return False
+
+
+ @register
+diff --git a/weblate/trans/models/translation.py b/weblate/trans/models/translation.py
+index 7febbacc4e56b402beb57c279c6e7210910a7e08..d6a8b4542838275b36d2412e9287663ccc642360 100644
+--- a/weblate/trans/models/translation.py
++++ b/weblate/trans/models/translation.py
+@@ -806,7 +806,6 @@ class Translation(
+             if (disk := unit.details.get("disk_identity")) is not None
+         }
+         updated: dict[int, Unit] = {}
+-        duplicates: list[Unit] = []
+         metadata_updates: dict[int, Unit] = {}
+
+         # Process based on intermediate store if available
+@@ -868,18 +867,7 @@ class Translation(
+                 updated[preserved.id_hash] = preserved
+                 continue
+
+-            # Check for possible duplicate units
+-            if id_hash in updated:
+-                newunit = updated[id_hash]
+-                self.log_warning(
+-                    "duplicate string to translate: %s (%s)",
+-                    newunit,
+-                    repr(newunit.source),
+-                )
+-                duplicates.append(newunit)
+-                continue
+-
+-            # Collect source strings
++            # Repeated keys use the last entry in the file, including its position.
+             newunit = self.pre_process_unit(
+                 dbunits=dbunits,
+                 id_hash=id_hash,
+@@ -941,15 +929,6 @@ class Translation(
+                     update_fields=update_fields,
+                 )
+
+-        # Trigger duplicate alerts
+-        for newunit in duplicates:
+-            self.component.trigger_alert(
+-                "DuplicateString",
+-                language_code=self.language.code,
+-                source=newunit.source,
+-                unit_pk=newunit.pk,
+-            )
+-
+         return dbunits, updated
+
+     def prefetch_new_unit_parents(self, units: Iterable[Unit]) -> None:
