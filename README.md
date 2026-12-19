@@ -11,8 +11,8 @@ bash build-pinned.sh
 
 | Release | Local source commit | Resulting image |
 | --- | --- | --- |
-| 5.10.4 | `1fc2c41cbeb8b367a12c5c5be4b548557c9c6141` | `weblate:5.10.4-1fc2c41` |
-| 2026.12.2 | `d9f2fe2a6740e3c8129c6bc3bc58465fe5a9feb2` | `weblate:2026.12.2-d9f2fe2` |
+| 5.10.4 | `6def2ecd99f8caed10aea885e7fe35274238dca8` | `weblate:5.10.4-6def2ec` |
+| 2026.12.2 | `ff10b663e6069b709d4c40f7c760a222b1d3d68d` | `weblate:2026.12.2-ff10b66` |
 
 The helper renders `Dockerfile.pinned` and exports the runtime patch
 from the indicated commit. The build checks the installed Weblate version and
@@ -27,17 +27,17 @@ new output directories. Only the generated directories need to reach the builder
 ```sh
 bash build-pinned.sh --version 5.10.4 --prepare ../context-5.10.4
 bash build-pinned.sh --prepare ../context-2026.12.2
-docker build -f ../context-5.10.4/Dockerfile.pinned -t weblate:5.10.4-1fc2c41 ../context-5.10.4
-docker build -f ../context-2026.12.2/Dockerfile.pinned -t weblate:2026.12.2-d9f2fe2 ../context-2026.12.2
+docker build -f ../context-5.10.4/Dockerfile.pinned -t weblate:5.10.4-6def2ec ../context-5.10.4
+docker build -f ../context-2026.12.2/Dockerfile.pinned -t weblate:2026.12.2-ff10b66 ../context-2026.12.2
 ```
 
 The default build also works without a sibling source checkout. Run
-`docker build -t weblate:2026.12.2-d9f2fe2 .` to use the checked-in 2026.12.2
+`docker build -t weblate:2026.12.2-ff10b66 .` to use the checked-in 2026.12.2
 patch. To refresh this snapshot, prepare the final version in a new directory,
 copy its `Dockerfile.pinned` to `Dockerfile` here, and copy the two generated
 files from its `patches/` directory to this repository's `patches/`.
 
-For new pins, check the runtime file list and update the source hash, upstream
+For new pins, check the runtime file list and update the source hash, source import
 parent, image digest and Compose tag together. Follow the
 [staged upgrade](docker-compose/UPGRADE.md) before starting the default stack.
 

@@ -1,8 +1,8 @@
 # Generated from Dockerfile.pinned by build-pinned.sh.
 FROM weblate/weblate:2026.12.2.0@sha256:16900ec3e38ca194e097cb68af140a04a40b803b85f81f83db29a6e641d2bf39
 USER root
-ENV WEBLATE_DOCKER_GIT_REVISION=d9f2fe2a6740e3c8129c6bc3bc58465fe5a9feb2
-LABEL org.opencontainers.image.revision="d9f2fe2a6740e3c8129c6bc3bc58465fe5a9feb2"
+ENV WEBLATE_DOCKER_GIT_REVISION=ff10b663e6069b709d4c40f7c760a222b1d3d68d
+LABEL org.opencontainers.image.revision="ff10b663e6069b709d4c40f7c760a222b1d3d68d"
 LABEL org.opencontainers.image.source="https://github.com/TSKModding/weblate"
 
 # Keep the matching official virtualenv, static assets and migration entrypoint.

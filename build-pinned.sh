@@ -11,14 +11,14 @@ fi
 
 case "$version" in
     5.10.4)
-        upstream=e8da2c460e99add16510984669cb43f9dfcf8d87
-        revision=1fc2c41cbeb8b367a12c5c5be4b548557c9c6141
+        upstream=d287a11cecefd24a2c7792df83542a3e2ab3bbe7
+        revision=6def2ecd99f8caed10aea885e7fe35274238dca8
         digest=9cbbcab6264bc80248955182be72a07ba54f2ef21ffee212642ac74d8d919e86
         alert=weblate/trans/models/alert.py
         ;;
     2026.12.2)
-        upstream=468089239403ed87346797cf5e3e2f825b74bb45
-        revision=d9f2fe2a6740e3c8129c6bc3bc58465fe5a9feb2
+        upstream=280ddbc434cdc663b52b2d21466f881ecef0e931
+        revision=ff10b663e6069b709d4c40f7c760a222b1d3d68d
         digest=16900ec3e38ca194e097cb68af140a04a40b803b85f81f83db29a6e641d2bf39
         alert=weblate/trans/alerts/files.py
         ;;
